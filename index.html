@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Content Factory FREE</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    /* Premium Glow Animations */
+    @keyframes pulse-glow {
+      0%, 100% { 
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.3),
+                    0 0 40px rgba(16, 185, 129, 0.2),
+                    0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+      50% { 
+        box-shadow: 0 0 30px rgba(16, 185, 129, 0.6),
+                    0 0 60px rgba(16, 185, 129, 0.4),
+                    0 15px 40px rgba(0, 0, 0, 0.4);
+      }
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: -1000px 0; }
+      100% { background-position: 1000px 0; }
+    }
+    
+    .glow-button {
+      animation: pulse-glow 2s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .glow-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 3s infinite;
+    }
+    
+    /* Slide In Animation */
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    .slide-in {
+      animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    /* Gradient Shift */
+    @keyframes gradient-shift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    
+    .status-generating {
+      background: linear-gradient(90deg, #10b981, #059669, #10b981);
+      background-size: 200% 100%;
+      animation: gradient-shift 2s ease infinite;
+    }
+    
+    /* Spinner */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .spinner {
+      animation: spin 1s linear infinite;
+    }
+
+    /* Float Animation */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .float-element {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    /* Premium Modal */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px) saturate(180%);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      max-width: 900px;
+      width: 100%;
+      max-height: 90%;
+      overflow-y: auto;
+      animation: modalSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    
+    /* Custom Scrollbar */
+    .modal-content::-webkit-scrollbar,
+    .script-library::-webkit-scrollbar {
+      width: 10px;
+    }
+    
+    .modal-content::-webkit-scrollbar-track,
+    .script-library::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+    }
+    
+    .modal-content::-webkit-scrollbar-thumb,
+    .script-library::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .modal-content::-webkit-scrollbar-thumb:hover,
+    .script-library::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+    }
+    
+    .script-box {
+      white-space: pre-wrap;
+      font-family: 'Courier New', monospace;
+      line-height: 1.8;
+    }
+
+    /* Premium Button Effects */
+    .copy-btn {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .copy-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+    }
+    
+    .copy-btn:active {
+      transform: translateY(-1px) scale(0.98);
+    }
+    
+    .copy-btn::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .copy-btn:active::after {
+      width: 300px;
+      height: 300px;
+    }
+
+    /* Upgrade Banner */
+    .upgrade-banner {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899, #8b5cf6);
+      background-size: 200% 200%;
+      animation: gradient-shift 4s ease infinite, pulse-glow 3s ease-in-out infinite;
+    }
+    
+    /* Glass Morphism Effect */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* Stat Card Shimmer */
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+      animation: shimmer 3s infinite;
+      pointer-events: none;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 15px 40px rgba(16, 185, 129, 0.3);
+    }
+    
+    /* Script Card Hover Effect */
+    .script-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    
+    .script-card:hover {
+      transform: translateX(5px);
+      box-shadow: -5px 0 20px rgba(16, 185, 129, 0.3);
+      border-color: rgba(16, 185, 129, 0.6);
+    }
+    
+    /* Input Focus Effects */
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: rgba(16, 185, 129, 0.6);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2),
+                  0 0 20px rgba(16, 185, 129, 0.3);
+      transform: scale(1.01);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    /* Premium Badge Pulse */
+    @keyframes badge-pulse {
+      0%, 100% { 
+        transform: scale(1);
+        box-shadow: 0 2px 10px rgba(16, 185, 129, 0.4);
+      }
+      50% { 
+        transform: scale(1.05);
+        box-shadow: 0 4px 20px rgba(16, 185, 129, 0.6);
+      }
+    }
+    
+    .premium-badge {
+      animation: badge-pulse 2s ease-in-out infinite;
+    }
+    
+    /* Responsive Utilities */
+    @media (max-width: 768px) {
+      .modal-content {
+        max-height: 85%;
+        padding: 16px;
+      }
+      
+      .modal-backdrop {
+        padding: 10px;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="w-full h-full"></div>
+  <script>
+    // Configuration
+    const defaultConfig = {
+      background_color: "#0a0f1e",
+      surface_color: "#1a1f35",
+      text_color: "#e2e8f0",
+      primary_action_color: "#10b981",
+      secondary_action_color: "#3b82f6",
+      font_family: "Inter",
+      font_size: 16,
+      app_title: "AI Content Factory FREE",
+      tagline: "Generate Viral Scripts & Videos - 100% Free Forever",
+      topic_label: "Enter Your Video Topic",
+      generate_button: "⚡ Generate FREE Script",
+      scripts_label: "Scripts Generated",
+      revenue_label: "Potential Revenue"
+    };
+
+    let records = [];
+    let isGenerating = false;
+    let selectedScript = null;
+    let showBatchModal = false;
+    let showFreeToolsGuide = false;
+    let showVideoTutorial = false;
+    let showProUpgrade = false;
+    let showDeploymentGuide = false;
+
+    // FREE TOOLS DATABASE
+    const freeTools = {
+      voiceover: [
+        { name: "ElevenLabs", free: "10k chars/month", url: "https://elevenlabs.io", quality: "⭐⭐⭐⭐⭐" },
+        { name: "TTSMaker", free: "Unlimited", url: "https://ttsmaker.com", quality: "⭐⭐⭐⭐" },
+        { name: "Natural Reader", free: "20 mins/day", url: "https://naturalreaders.com", quality: "⭐⭐⭐⭐" }
+      ],
+      videoEditing: [
+        { name: "CapCut", free: "Unlimited (no watermark)", url: "https://capcut.com", quality: "⭐⭐⭐⭐⭐" },
+        { name: "Canva Video", free: "250k+ templates", url: "https://canva.com", quality: "⭐⭐⭐⭐⭐" },
+        { name: "DaVinci Resolve", free: "Pro features", url: "https://blackmagicdesign.com", quality: "⭐⭐⭐⭐⭐" }
+      ],
+      stockFootage: [
+        { name: "Pexels", free: "Millions of 4K videos", url: "https://pexels.com/videos", quality: "⭐⭐⭐⭐⭐" },
+        { name: "Pixabay", free: "4.5M+ assets", url: "https://pixabay.com", quality: "⭐⭐⭐⭐" },
+        { name: "Coverr", free: "Beautiful clips", url: "https://coverr.co", quality: "⭐⭐⭐⭐" }
+      ],
+      avatarVideos: [
+        { name: "D-ID Trial", free: "5 min video", url: "https://d-id.com", quality: "⭐⭐⭐⭐" },
+        { name: "CapCut Animation", free: "Built-in avatars", url: "https://capcut.com", quality: "⭐⭐⭐⭐" }
+      ]
+    };
+
+    // VIRAL SCRIPT TEMPLATES
+    const scriptTemplates = {
+      motivational: {
+        structure: [
+          "HOOK (3 seconds): Ask powerful question or shocking statement",
+          "PROBLEM: Identify the pain point your audience feels",
+          "AGITATE: Make them feel the urgency to change",
+          "STORY: Share relatable transformation journey",
+          "SOLUTION: Provide actionable steps",
+          "CTA: Strong call to action"
+        ],
+        toneKeywords: ["powerful", "inspiring", "transformative", "energetic", "empowering"]
+      },
+      educational: {
+        structure: [
+          "HOOK (3 seconds): Surprising fact or myth-bust",
+          "PREVIEW: Tell them what they'll learn",
+          "POINT 1: First key concept with example",
+          "POINT 2: Second key concept with example",
+          "POINT 3: Third key concept with example",
+          "SUMMARY: Quick recap and next steps"
+        ],
+        toneKeywords: ["clear", "authoritative", "helpful", "educational", "practical"]
+      },
+      storytelling: {
+        structure: [
+          "HOOK (3 seconds): Start at the most dramatic moment",
+          "SETUP: Introduce the character and situation",
+          "CONFLICT: Present the challenge or obstacle",
+          "CLIMAX: The turning point or revelation",
+          "RESOLUTION: How things changed",
+          "LESSON: The takeaway for viewers"
+        ],
+        toneKeywords: ["emotional", "cinematic", "relatable", "dramatic", "authentic"]
+      },
+      viral_hooks: {
+        structure: [
+          "PATTERN INTERRUPT (2 seconds): Something completely unexpected",
+          "CURIOSITY GAP: Create a question in their mind",
+          "FAST DELIVERY: Rapid-fire valuable content",
+          "VISUAL HOOKS: Describe attention-grabbing visuals",
+          "PAYOFF: Deliver on the promise",
+          "LOOP: End with reason to watch again or follow"
+        ],
+        toneKeywords: ["fast-paced", "shocking", "urgent", "trending", "binge-worthy"]
+      }
+    };
+
+    // Generate Professional Script using AI-style logic
+    function generateProfessionalScript(topic, scriptType, videoLength, language) {
+      const template = scriptTemplates[scriptType];
+      const lengthMultiplier = videoLength === 'short' ? 1 : videoLength === 'medium' ? 2.5 : 4;
+      
+      // Generate hook
+      const hooks = {
+        motivational: [
+          `What if I told you that ${topic} could change your life in the next 30 days?`,
+          `Stop! Before you scroll, you NEED to hear this about ${topic}...`,
+          `The truth about ${topic} that nobody is telling you...`
+        ],
+        educational: [
+          `Here's what 99% of people don't know about ${topic}...`,
+          `I'm about to reveal the secrets of ${topic} that changed everything for me...`,
+          `You've been doing ${topic} all wrong. Here's why...`
+        ],
+        storytelling: [
+          `Six months ago, I knew nothing about ${topic}. Today, everything changed...`,
+          `This is the moment I discovered the truth about ${topic}...`,
+          `I almost gave up on ${topic}. Then this happened...`
+        ],
+        viral_hooks: [
+          `WAIT - Everyone is wrong about ${topic}!`,
+          `This ${topic} hack broke the internet for a reason...`,
+          `POV: You just discovered the secret to ${topic}...`
+        ]
+      };
+      
+      const selectedHook = hooks[scriptType][Math.floor(Math.random() * hooks[scriptType].length)];
+      
+      // Generate full script based on structure
+      let fullScript = `=== VIRAL VIDEO SCRIPT ===\n\n`;
+      fullScript += `TOPIC: ${topic}\n`;
+      fullScript += `TYPE: ${scriptType.toUpperCase()}\n`;
+      fullScript += `LENGTH: ${videoLength === 'short' ? '30-60 seconds' : videoLength === 'medium' ? '3-5 minutes' : '5-10 minutes'}\n`;
+      fullScript += `LANGUAGE: ${language.toUpperCase()}\n\n`;
+      fullScript += `${'='.repeat(50)}\n\n`;
+      
+      fullScript += `🎬 OPENING HOOK (SECONDS 0-3):\n`;
+      fullScript += `${selectedHook}\n\n`;
+      fullScript += `[VISUAL: Dramatic zoom in, intense eye contact, bold text overlay]\n\n`;
+      fullScript += `${'='.repeat(50)}\n\n`;
+      
+      // Main content based on template structure
+      template.structure.forEach((section, index) => {
+        if (index === 0) return; // Skip hook since we already did it
+        
+        fullScript += `📍 SECTION ${index}: ${section}\n\n`;
+        
+        // Generate content for each section
+        if (section.includes('PROBLEM') || section.includes('SETUP')) {
+          fullScript += `Let me be real with you for a second. When it comes to ${topic}, most people are struggling because they don't have the right information. They're stuck in the same cycle, getting the same results, and wondering why nothing changes.\n\n`;
+          fullScript += `[VISUAL: Show relatable struggle scenarios, frustrated expressions, before/after comparisons]\n\n`;
+        } else if (section.includes('SOLUTION') || section.includes('POINT')) {
+          fullScript += `Here's the game-changer: [Explain the key insight about ${topic}]\n\n`;
+          fullScript += `Step 1: [First actionable step]\n`;
+          fullScript += `Step 2: [Second actionable step]\n`;
+          fullScript += `Step 3: [Third actionable step]\n\n`;
+          fullScript += `[VISUAL: Step-by-step graphics, animated text, clear demonstrations]\n\n`;
+        } else if (section.includes('CTA') || section.includes('SUMMARY')) {
+          fullScript += `So here's what I want you to do right now:\n\n`;
+          fullScript += `If this helped you understand ${topic} better, drop a comment with "YES" below. Follow for more content like this, and I'll see you in the next video where we dive even deeper.\n\n`;
+          fullScript += `Remember: ${topic} isn't as complicated as you think. You just need the right approach. And you're already on your way.\n\n`;
+          fullScript += `[VISUAL: Strong eye contact, confident smile, clear call-to-action text]\n\n`;
+        }
+        
+        fullScript += `${'='.repeat(50)}\n\n`;
+      });
+      
+      // Add scene descriptions
+      const sceneDescriptions = `
+🎨 VISUAL GUIDE FOR ${videoLength.toUpperCase()} FORMAT:
+
+SCENE 1 (0-5s): Attention-grabbing opener
+- Dramatic lighting
+- Bold text overlay with hook
+- Fast zoom or movement
+- High energy music starts
+
+SCENE 2 (5-15s): Establish credibility
+- Clean background
+- Professional framing
+- Confident delivery
+- Subtle background music
+
+SCENE 3 (15-40s): Deliver main value
+- B-roll footage showing examples
+- Animated graphics explaining concepts
+- Text callouts for key points
+- Upbeat, motivational music
+
+${videoLength !== 'short' ? `SCENE 4 (40s-2m): Deep dive content
+- Multiple camera angles
+- Screen recordings if tutorial
+- Real examples and case studies
+- Background music continues
+
+SCENE 5 (2m-4m): Additional insights
+- Expert tips and tricks
+- Common mistakes to avoid
+- Quick wins they can implement
+- Music builds intensity` : ''}
+
+FINAL SCENE (Last 10s): Strong CTA
+- Return to direct camera
+- Clear, specific call-to-action
+- End screen elements
+- Music peaks then fades
+
+💡 MUSIC SUGGESTIONS (Free):
+- YouTube Audio Library
+- Epidemic Sound (free trial)
+- Pixabay Music Library
+      `.trim();
+      
+      fullScript += sceneDescriptions;
+      
+      // Generate voice-ready text (no directions, just speech)
+      const voiceText = fullScript
+        .split('\n')
+        .filter(line => !line.includes('[VISUAL') && !line.includes('===') && !line.includes('🎬') && !line.includes('📍') && !line.includes('🎨') && !line.includes('SCENE') && !line.includes('💡'))
+        .join('\n')
+        .replace(/TOPIC:.*\n/g, '')
+        .replace(/TYPE:.*\n/g, '')
+        .replace(/LENGTH:.*\n/g, '')
+        .replace(/LANGUAGE:.*\n/g, '')
+        .trim();
+      
+      return {
+        fullScript,
+        hook: selectedHook,
+        voiceText,
+        sceneDescriptions
+      };
+    }
+
+    // Export to PDF Function
+    function exportToPDF(record) {
+      if (typeof window.jspdf === 'undefined') {
+        showToast("PDF library loading... Please try again in a moment.", "error");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 15;
+      const maxWidth = pageWidth - (margin * 2);
+      let yPosition = 20;
+      
+      // Title
+      doc.setFontSize(18);
+      doc.setFont(undefined, 'bold');
+      doc.text('AI CONTENT FACTORY - VIRAL SCRIPT', margin, yPosition);
+      
+      yPosition += 10;
+      doc.setFontSize(12);
+      doc.setFont(undefined, 'normal');
+      doc.text(`Topic: ${record.topic}`, margin, yPosition);
+      
+      yPosition += 7;
+      doc.text(`Created: ${new Date(record.created_at).toLocaleDateString()}`, margin, yPosition);
+      
+      yPosition += 7;
+      doc.text(`Type: ${record.script_type} | Length: ${record.video_length} | Language: ${record.language}`, margin, yPosition);
+      
+      yPosition += 10;
+      doc.setLineWidth(0.5);
+      doc.line(margin, yPosition, pageWidth - margin, yPosition);
+      
+      yPosition += 10;
+      
+      // Full Script Content
+      doc.setFontSize(10);
+      const scriptLines = doc.splitTextToSize(record.full_script, maxWidth);
+      
+      scriptLines.forEach(line => {
+        if (yPosition > 270) {
+          doc.addPage();
+          yPosition = 20;
+        }
+        doc.text(line, margin, yPosition);
+        yPosition += 5;
+      });
+      
+      // Footer on last page
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(128, 128, 128);
+        doc.text(`Generated by AI Content Factory FREE - Page ${i} of ${pageCount}`, margin, doc.internal.pageSize.getHeight() - 10);
+      }
+      
+      // Save
+      const filename = `${record.topic.substring(0, 30).replace(/[^a-z0-9]/gi, '_')}_script.pdf`;
+      doc.save(filename);
+      
+      showToast("📄 PDF downloaded successfully!", "success");
+    }
+
+    // Data SDK Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        records = data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        render();
+      }
+    };
+
+    // Initialize SDKs
+    async function initializeApp() {
+      const dataResult = await window.dataSdk.init(dataHandler);
+      if (!dataResult.isOk) {
+        console.error("Data SDK initialization failed");
+      }
+
+      await window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          render();
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["app_title", config.app_title || defaultConfig.app_title],
+          ["tagline", config.tagline || defaultConfig.tagline],
+          ["topic_label", config.topic_label || defaultConfig.topic_label],
+          ["generate_button", config.generate_button || defaultConfig.generate_button],
+          ["scripts_label", config.scripts_label || defaultConfig.scripts_label],
+          ["revenue_label", config.revenue_label || defaultConfig.revenue_label]
+        ])
+      });
+
+      render();
+    }
+
+    // Generate Script
+    async function generateScript(formData) {
+      if (records.length >= 999) {
+        showToast("Maximum limit of 999 scripts reached. Please delete some first.", "error");
+        return;
+      }
+
+      isGenerating = true;
+      render();
+
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      const scriptData = generateProfessionalScript(
+        formData.topic,
+        formData.scriptType,
+        formData.videoLength,
+        formData.language
+      );
+
+      const newRecord = {
+        id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+        topic: formData.topic,
+        full_script: scriptData.fullScript,
+        hook: scriptData.hook,
+        voice_text: scriptData.voiceText,
+        scene_descriptions: scriptData.sceneDescriptions,
+        platforms: formData.platforms.join(", "),
+        video_length: formData.videoLength,
+        language: formData.language,
+        script_type: formData.scriptType,
+        status: "completed",
+        views: 0,
+        estimated_revenue: "0.00",
+        download_ready: true,
+        created_at: new Date().toISOString()
+      };
+
+      const createResult = await window.dataSdk.create(newRecord);
+      
+      if (!createResult.isOk) {
+        showToast("Failed to save script. Please try again.", "error");
+        isGenerating = false;
+        render();
+        return;
+      }
+
+      isGenerating = false;
+      showToast("✅ Script generated! Click 'View Script' to see it.", "success");
+      document.getElementById("topic-input").value = "";
+      render();
+    }
+
+    // Batch Generate
+    async function batchGenerate(formData, topics) {
+      if (records.length + topics.length > 999) {
+        showToast(`Cannot create ${topics.length} scripts. Limit: 999 total.`, "error");
+        return;
+      }
+
+      isGenerating = true;
+      showBatchModal = false;
+      render();
+
+      showToast(`🚀 Generating ${topics.length} scripts...`, "success");
+
+      for (const topic of topics) {
+        if (!topic.trim()) continue;
+
+        const scriptData = generateProfessionalScript(
+          topic,
+          formData.scriptType,
+          formData.videoLength,
+          formData.language
+        );
+
+        const newRecord = {
+          id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+          topic: topic,
+          full_script: scriptData.fullScript,
+          hook: scriptData.hook,
+          voice_text: scriptData.voiceText,
+          scene_descriptions: scriptData.sceneDescriptions,
+          platforms: formData.platforms.join(", "),
+          video_length: formData.videoLength,
+          language: formData.language,
+          script_type: formData.scriptType,
+          status: "completed",
+          views: 0,
+          estimated_revenue: "0.00",
+          download_ready: true,
+          created_at: new Date().toISOString()
+        };
+
+        await window.dataSdk.create(newRecord);
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+
+      isGenerating = false;
+      showToast(`✅ Generated ${topics.length} scripts successfully!`, "success");
+      render();
+    }
+
+    // Delete Record
+    async function deleteRecord(record) {
+      const result = await window.dataSdk.delete(record);
+      if (result.isOk) {
+        showToast("Script deleted", "success");
+      } else {
+        showToast("Failed to delete script", "error");
+      }
+    }
+
+    // View Script
+    function viewScript(record) {
+      selectedScript = record;
+      render();
+    }
+
+    // Close Modal
+    function closeModal() {
+      selectedScript = null;
+      showBatchModal = false;
+      showFreeToolsGuide = false;
+      showVideoTutorial = false;
+      showProUpgrade = false;
+      showDeploymentGuide = false;
+      render();
+    }
+
+    // Copy to Clipboard
+    function copyToClipboard(text, label) {
+      navigator.clipboard.writeText(text);
+      showToast(`${label} copied to clipboard! 📋`, "success");
+    }
+
+    // Toast Notification
+    function showToast(message, type) {
+      const toast = document.createElement("div");
+      const bgColor = type === "success" ? "#10b981" : "#ef4444";
+      toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${bgColor};
+        color: white;
+        padding: 16px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        z-index: 10000;
+        animation: slideIn 0.3s ease-out;
+        max-width: 90%;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      `;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    // Calculate stats
+    function getTotalRevenue() {
+      return records.reduce((sum, record) => sum + (parseFloat(record.estimated_revenue) || 0), 0).toFixed(2);
+    }
+
+    // Render Function
+    function render() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const baseFontStack = 'system-ui, -apple-system, sans-serif';
+      
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+      const appTitle = config.app_title || defaultConfig.app_title;
+      const tagline = config.tagline || defaultConfig.tagline;
+      const topicLabel = config.topic_label || defaultConfig.topic_label;
+      const generateButton = config.generate_button || defaultConfig.generate_button;
+      const scriptsLabel = config.scripts_label || defaultConfig.scripts_label;
+      const revenueLabel = config.revenue_label || defaultConfig.revenue_label;
+
+      const app = document.getElementById("app");
+      app.style.backgroundColor = backgroundColor;
+      app.style.color = textColor;
+      app.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      app.style.fontSize = `${baseSize}px`;
+      
+      app.innerHTML = `
+        <div style="min-height: 100%; overflow-y: auto; padding: ${baseSize * 2}px;">
+          <!-- Top Navigation Bar -->
+          <nav style="max-width: 1600px; margin: 0 auto ${baseSize}px; padding: ${baseSize}px ${baseSize * 2}px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: ${baseSize}px;">
+            <div style="display: flex; align-items: center; gap: ${baseSize}px;">
+              <div style="width: 50px; height: 50px; background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor}); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: ${baseSize * 1.5}px; font-weight: 800; color: white; box-shadow: 0 5px 20px rgba(16, 185, 129, 0.4);">L</div>
+              <div>
+                <div style="font-size: ${baseSize * 1.25}px; font-weight: 800; color: ${textColor}; letter-spacing: -0.5px;">LAKKUU</div>
+                <div style="font-size: ${baseSize * 0.625}px; color: ${textColor}; opacity: 0.6; letter-spacing: 1px;">DIGITAL SOLUTIONS</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: ${baseSize}px; flex-wrap: wrap;">
+              <button 
+                onclick="showFreeToolsGuide = true; render();"
+                class="copy-btn"
+                style="background: transparent; color: ${textColor}; padding: ${baseSize * 0.5}px ${baseSize}px; border: none; cursor: pointer; font-size: ${baseSize * 0.875}px; font-weight: 600; opacity: 0.8; transition: all 0.3s;"
+                onmouseover="this.style.opacity='1'; this.style.color='${primaryColor}'"
+                onmouseout="this.style.opacity='0.8'; this.style.color='${textColor}'"
+              >
+                Free Tools
+              </button>
+              <button 
+                onclick="showVideoTutorial = true; render();"
+                class="copy-btn"
+                style="background: transparent; color: ${textColor}; padding: ${baseSize * 0.5}px ${baseSize}px; border: none; cursor: pointer; font-size: ${baseSize * 0.875}px; font-weight: 600; opacity: 0.8; transition: all 0.3s;"
+                onmouseover="this.style.opacity='1'; this.style.color='${primaryColor}'"
+                onmouseout="this.style.opacity='0.8'; this.style.color='${textColor}'"
+              >
+                Tutorial
+              </button>
+              <button 
+                onclick="showDeploymentGuide = true; render();"
+                class="copy-btn"
+                style="background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor}); color: white; padding: ${baseSize * 0.625}px ${baseSize * 1.5}px; border: none; border-radius: 25px; cursor: pointer; font-size: ${baseSize * 0.875}px; font-weight: 600; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);"
+              >
+                🚀 Deploy & Earn
+              </button>
+            </div>
+          </nav>
+
+          <!-- Hero Section -->
+          <section style="max-width: 1600px; margin: 0 auto ${baseSize * 4}px; padding: 0 ${baseSize * 2}px;">
+            <div class="glass-card" style="background: linear-gradient(135deg, ${surfaceColor} 0%, ${backgroundColor} 100%); padding: ${baseSize * 4}px ${baseSize * 3}px; border-radius: 30px; border: 2px solid rgba(16, 185, 129, 0.3); box-shadow: 0 20px 60px rgba(16, 185, 129, 0.2); position: relative; overflow: hidden;">
+              
+              <!-- Animated Background Elements -->
+              <div style="position: absolute; top: -50%; right: -10%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, transparent 70%); border-radius: 50%; filter: blur(60px); animation: float 8s ease-in-out infinite;"></div>
+              <div style="position: absolute; bottom: -30%; left: -5%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%); border-radius: 50%; filter: blur(60px); animation: float 10s ease-in-out infinite reverse;"></div>
+              
+              <!-- Content -->
+              <div style="position: relative; z-index: 1;">
+                <div style="text-align: center; margin-bottom: ${baseSize * 3}px;">
+                  <!-- Badge -->
+                  <div class="premium-badge float-element" style="display: inline-block; background: rgba(16, 185, 129, 0.2); color: ${primaryColor}; padding: ${baseSize * 0.5}px ${baseSize * 1.5}px; border-radius: 25px; font-size: ${baseSize * 0.875}px; font-weight: 700; border: 2px solid ${primaryColor}; margin-bottom: ${baseSize * 1.5}px; backdrop-filter: blur(10px);">
+                    ⚡ Complete Video Creation Studio • All On This Web
+                  </div>
+                  
+                  <!-- Main Headline -->
+                  <h1 style="font-size: ${baseSize * 4}px; font-weight: 900; line-height: 1.1; margin-bottom: ${baseSize * 1.5}px; letter-spacing: -2px;">
+                    <span style="background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor}, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; display: block;">${appTitle}</span>
+                  </h1>
+                  
+                  <!-- Subheadline -->
+                  <p style="font-size: ${baseSize * 1.5}px; color: ${textColor}; opacity: 0.9; max-width: 800px; margin: 0 auto ${baseSize * 2}px; line-height: 1.6; font-weight: 500;">${tagline}</p>
+                  
+                  <!-- Feature Pills -->
+                  <div style="display: flex; justify-content: center; gap: ${baseSize}px; flex-wrap: wrap; margin-bottom: ${baseSize * 2}px;">
+                    ${['📝 AI Scripts', '🎙️ AI Voice', '🎨 AI Images', '🎬 Auto Video', '📱 Direct Upload'].map(feature => `
+                      <span class="glass-card" style="background: rgba(16, 185, 129, 0.1); color: ${textColor}; padding: ${baseSize * 0.5}px ${baseSize * 1.25}px; border-radius: 20px; font-size: ${baseSize * 0.875}px; font-weight: 600; border: 1px solid rgba(16, 185, 129, 0.3); backdrop-filter: blur(10px);">${feature}</span>
+                    `).join('')}
+                  </div>
+
+                  <!-- CTA Buttons -->
+                  <div style="display: flex; justify-content: center; gap: ${baseSize}px; flex-wrap: wrap; margin-bottom: ${baseSize * 2}px;">
+                    <a href="#generator" onclick="document.getElementById('topic-input').focus(); return false;" class="glow-button" style="background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor}); color: white; padding: ${baseSize * 1.125}px ${baseSize * 2.5}px; border-radius: 50px; font-size: ${baseSize * 1.125}px; font-weight: 700; text-decoration: none; display: inline-block; box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4); border: none; cursor: pointer;">
+                      ⚡ Start Creating FREE
+                    </a>
+                    <button 
+                      onclick="showVideoTutorial = true; render();"
+                      class="copy-btn"
+                      style="background: rgba(255, 255, 255, 0.05); color: ${textColor}; padding: ${baseSize * 1.125}px ${baseSize * 2.5}px; border: 2px solid rgba(16, 185, 129, 0.3); border-radius: 50px; cursor: pointer; font-size: ${baseSize * 1.125}px; font-weight: 600; backdrop-filter: blur(10px);"
+                    >
+                      📺 Watch Demo
+                    </button>
+                  </div>
+
+                  <!-- Trust Indicators -->
+                  <div style="display: flex; justify-content: center; align-items: center; gap: ${baseSize * 2}px; flex-wrap: wrap; opacity: 0.7;">
+                    <div style="display: flex; align-items: center; gap: ${baseSize * 0.5}px;">
+                      <span style="font-size: ${baseSize * 1.25}px;">⭐⭐⭐⭐⭐</span>
+                      <span style="font-size: ${baseSize * 0.875}px; color: ${textColor};">Trusted by Creators</span>
+                    </div>
+                    <div style="width: 2px; height: 20px; background: ${textColor}; opacity: 0.3;"></div>
+                    <div style="font-size: ${baseSize * 0.875}px; color: ${textColor};">
+                      <strong style="color: ${primaryColor}; font-size: ${baseSize * 1.125}px;">${records.length}+</strong> Scripts Generated
+                    </div>
+                    <div style="width: 2px; height: 20px; background: ${textColor}; opacity: 0.3;"></div>
+                    <div style="font-size: ${baseSize * 0.875}px; color: ${textColor};">
+                      <strong style="color: ${primaryColor}; font-size: ${baseSize * 1.125}px;">$${getTotalRevenue()}+</strong> Potential Earned
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Company Info Card -->
+                <div class="glass-card slide-in" style="max-width: 900px; margin: ${baseSize * 3}px auto 0; background: rgba(255, 255, 255, 0.03); padding: ${baseSize * 2}px; border-radius: 20px; border: 2px solid rgba(16, 185, 129, 0.2); backdrop-filter: blur(20px); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);">
+                  
+                  <!-- Complete Workflow Steps -->
+                  <div style="text-align: center; margin-bottom: ${baseSize * 2}px;">
+                    <h3 style="font-size: ${baseSize * 1.5}px; font-weight: 800; color: ${primaryColor}; margin-bottom: ${baseSize}px;">🚀 Your Complete Video Factory Workflow</h3>
+                    <p style="font-size: ${baseSize * 0.875}px; color: ${textColor}; opacity: 0.8; line-height: 1.6;">From idea to published video - everything happens right here on this web platform!</p>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: ${baseSize * 1.5}px; margin-bottom: ${baseSize * 2}px;">
+                    
+                    <!-- Step 1 -->
+                    <div class="stat-card" style="background: rgba(16, 185, 129, 0.1); padding: ${baseSize * 1.5}px; border-radius: 16px; border: 2px solid rgba(16, 185, 129, 0.3); text-align: center;">
+                      <div class="float-element" style="font-size: ${baseSize * 2.5}px; margin-bottom: ${baseSize * 0.5}px;">📝</div>
+                      <div style="font-size: ${baseSize}px; font-weight: 700; color: ${primaryColor}; margin-bottom: ${baseSize * 0.5}px;">STEP 1</div>
+                      <div style="font-size: ${baseSize * 0.875}px; color: ${textColor}; font-weight: 600; margin-bottom: ${baseSize * 0.25}px;">Generate Script</div>
+                      <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.7;">AI writes viral scripts</div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="stat-card" style="background: rgba(59, 130, 246, 0.1); padding: ${baseSize * 1.5}px; border-radius: 16px; border: 2px solid rgba(59, 130, 246, 0.3); text-align: center;">
+                      <div class="float-element" style="font-size: ${baseSize * 2.5}px; margin-bottom: ${baseSize * 0.5}px;">🎙️</div>
+                      <div style="font-size: ${baseSize}px; font-weight: 700; color: ${secondaryColor}; margin-bottom: ${baseSize * 0.5}px;">STEP 2</div>
+                      <div style="font-size: ${baseSize * 0.875}px; color: ${textColor}; font-weight: 600; margin-bottom: ${baseSize * 0.25}px;">Add Voice</div>
+                      <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.7;">AI voiceover in 1 click</div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="stat-card" style="background: rgba(245, 158, 11, 0.1); padding: ${baseSize * 1.5}px; border-radius: 16px; border: 2px solid rgba(245, 158, 11, 0.3); text-align: center;">
+                      <div class="float-element" style="font-size: ${baseSize * 2.5}px; margin-bottom: ${baseSize * 0.5}px;">🎨</div>
+                      <div style="font-size: ${baseSize}px; font-weight: 700; color: #f59e0b; margin-bottom: ${baseSize * 0.5}px;">STEP 3</div>
+                      <div style="font-size: ${baseSize * 0.875}px; color: ${textColor}; font-weight: 600; margin-bottom: ${baseSize * 0.25}px;">Generate Images</div>
+                      <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.7;">AI creates visuals</div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="stat-card" style="background: rgba(139, 92, 246, 0.1); padding: ${baseSize * 1.5}px; border-radius: 16px; border: 2px solid rgba(139, 92, 246, 0.3); text-align: center;">
+                      <div class="float-element" style="font-size: ${baseSize * 2.5}px; margin-bottom: ${baseSize * 0.5}px;">🎬</div>
+                      <div style="font-size: ${baseSize}px; font-weight: 700; color: #8b5cf6; margin-bottom: ${baseSize * 0.5}px;">STEP 4</div>
+                      <div style="font-size: ${baseSize * 0.875}px; color: ${textColor}; font-weight: 600; margin-bottom: ${baseSize * 0.25}px;">Compile Video</div>
+                      <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.7;">Auto-edits everything</div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="stat-card" style="background: rgba(236, 72, 153, 0.1); padding: ${baseSize * 1.5}px; border-radius: 16px; border: 2px solid rgba(236, 72, 153, 0.3); text-align: center;">
+                      <div class="float-element" style="font-size: ${baseSize * 2.5}px; margin-bottom: ${baseSize * 0.5}px;">📱</div>
+                      <div style="font-size: ${baseSize}px; font-weight: 700; color: #ec4899; margin-bottom: ${baseSize * 0.5}px;">STEP 5</div>
+                      <div style="font-size: ${baseSize * 0.875}px; color: ${textColor}; font-weight: 600; margin-bottom: ${baseSize * 0.25}px;">Upload Direct</div>
+                      <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.7;">Posts to all platforms</div>
+                    </div>
+
+                  </div>
+
+                  <!-- Automation Highlight -->
+                  <div style="background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor}); padding: ${baseSize * 1.5}px; border-radius: 16px; text-align: center;">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: ${baseSize}px; flex-wrap: wrap;">
+                      <span style="font-size: ${baseSize * 2}px;">⚡</span>
+                      <div style="text-align: left;">
+                        <div style="font-size: ${baseSize * 1.125}px; font-weight: 800; color: white; margin-bottom: ${baseSize * 0.25}px;">100% Browser-Based Automation</div>
+                        <div style="font-size: ${baseSize * 0.875}px; color: rgba(255, 255, 255, 0.9);">No downloads • No software • Just this web app • Complete control</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="height: 2px; background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.5), transparent); margin: ${baseSize * 2}px 0;"></div>
+
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: ${baseSize * 2}px; align-items: center;">
+                    
+                    <!-- Company Logo & Name -->
+                    <div style="text-align: center; padding: ${baseSize}px;">
+                      <div style="width: 80px; height: 80px; background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor}); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto ${baseSize}px; box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4);">
+                        <span style="font-size: ${baseSize * 2.5}px; font-weight: 900; color: white;">L</span>
+                      </div>
+                      <div style="font-size: ${baseSize * 1.25}px; font-weight: 800; color: ${primaryColor}; letter-spacing: 0.5px; margin-bottom: ${baseSize * 0.25}px;">LAKKUU DIGITAL</div>
+                      <div style="font-size: ${baseSize * 0.875}px; color: ${textColor}; opacity: 0.7;">SOLUTIONS</div>
+                    </div>
+
+                    <!-- Location & Contact -->
+                    <div style="padding: ${baseSize}px;">
+                      <div style="display: flex; align-items: center; gap: ${baseSize * 0.75}px; margin-bottom: ${baseSize * 0.75}px;">
+                        <span style="font-size: ${baseSize * 1.5}px;">🇪🇹</span>
+                        <div>
+                          <div style="font-size: ${baseSize * 0.875}px; color: ${textColor}; font-weight: 600;">Finfinnee, Ethiopia</div>
+                          <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.6;">East Africa Tech Hub</div>
+                        </div>
+                      </div>
+                      <div style="display: flex; flex-direction: column; gap: ${baseSize * 0.375}px;">
+                        <a href="mailto:saba.koof21@gmail.com" style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.7; text-decoration: none; display: flex; align-items: center; gap: ${baseSize * 0.375}px;" onmouseover="this.style.color='${primaryColor}'; this.style.opacity='1'" onmouseout="this.style.color='${textColor}'; this.style.opacity='0.7'">
+                          <span>📧</span> saba.koof21@gmail.com
+                        </a>
+                        <a href="tel:+251953536342" style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.7; text-decoration: none; display: flex; align-items: center; gap: ${baseSize * 0.375}px;" onmouseover="this.style.color='${primaryColor}'; this.style.opacity='1'" onmouseout="this.style.color='${textColor}'; this.style.opacity='0.7'">
+                          <span>📱</span> +251 953 536 342
+                        </a>
+                      </div>
+                    </div>
+
+                    <!-- Developer -->
+                    <div style="padding: ${baseSize}px; text-align: center; border-left: 2px solid rgba(16, 185, 129, 0.2);">
+                      <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.6; margin-bottom: ${baseSize * 0.5}px; letter-spacing: 1px; text-transform: uppercase;">Lead Developer</div>
+                      <div style="font-size: ${baseSize * 1.125}px; font-weight: 700; color: ${primaryColor}; margin-bottom: ${baseSize * 0.25}px;">NIBRAS AHMED</div>
+                      <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.7;">Full-Stack & AI Engineer</div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Pro Upgrade Banner -->
+          <div class="upgrade-banner" style="max-width: 1600px; margin: 0 auto ${baseSize * 2}px; padding: ${baseSize * 1.5}px ${baseSize * 2}px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; gap: ${baseSize}px; flex-wrap: wrap; color: white; box-shadow: 0 10px 40px rgba(139, 92, 246, 0.4);">
+            <div style="flex: 1; min-width: 250px;">
+              <div class="float-element" style="font-size: ${baseSize * 1.25}px; font-weight: 800; margin-bottom: ${baseSize * 0.25}px;">🎬 Complete Video Studio Now Active!</div>
+              <div style="font-size: ${baseSize * 0.875}px; opacity: 0.95;">Script → Voice → Images → Video → Upload to Social Media - All in one web platform!</div>
+            </div>
+            <button 
+              onclick="showProUpgrade = true; render();"
+              class="copy-btn"
+              style="background: white; color: #8b5cf6; padding: ${baseSize * 0.75}px ${baseSize * 2}px; border: none; border-radius: 12px; cursor: pointer; font-size: ${baseSize}px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 15px rgba(0,0,0,0.2);"
+            >
+              🚀 See How It Works
+            </button>
+          </div>
+
+          <!-- Stats -->
+          <div style="max-width: 1400px; margin: 0 auto ${baseSize * 2}px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: ${baseSize}px;">
+            ${[
+              { icon: '���', label: 'Status', value: '100% FREE', color: primaryColor, gradient: 'linear-gradient(135deg, #10b981, #059669)' },
+              { icon: '📝', label: scriptsLabel, value: records.length, color: secondaryColor, gradient: 'linear-gradient(135deg, #3b82f6, #2563eb)' },
+              { icon: '💰', label: revenueLabel, value: `$${getTotalRevenue()}+`, color: '#f59e0b', gradient: 'linear-gradient(135deg, #f59e0b, #d97706)' },
+              { icon: '⚡', label: 'Generation Speed', value: 'Instant', color: '#8b5cf6', gradient: 'linear-gradient(135deg, #8b5cf6, #7c3aed)' }
+            ].map(stat => `
+              <div class="stat-card glass-card" style="background: ${surfaceColor}; padding: ${baseSize * 1.5}px; border-radius: 16px; border: 2px solid rgba(16, 185, 129, 0.2); text-align: center; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);">
+                <div class="float-element" style="font-size: ${baseSize * 2.5}px; margin-bottom: ${baseSize * 0.5}px;">${stat.icon}</div>
+                <div style="font-size: ${baseSize * 1.75}px; font-weight: 800; background: ${stat.gradient}; -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: ${baseSize * 0.25}px;">${stat.value}</div>
+                <div style="font-size: ${baseSize * 0.875}px; color: ${textColor}; opacity: 0.7;">${stat.label}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Main Content -->
+          <div style="max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: ${baseSize * 1.5}px;">
+            
+            <!-- Generator Panel -->
+            <div class="glass-card" style="background: ${surfaceColor}; border-radius: 20px; padding: ${baseSize * 2}px; border: 2px solid rgba(16, 185, 129, 0.3); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: ${baseSize * 1.5}px; flex-wrap: wrap; gap: ${baseSize}px;">
+                <h2 style="font-size: ${baseSize * 1.5}px; font-weight: 700; color: ${textColor}; letter-spacing: -0.5px;">⚡ Generate Viral Scripts</h2>
+                <button 
+                  onclick="showBatchModal = true; render();"
+                  class="copy-btn"
+                  style="background: ${secondaryColor}; color: white; padding: ${baseSize * 0.5}px ${baseSize}px; border: none; border-radius: 20px; cursor: pointer; font-size: ${baseSize * 0.75}px; font-weight: 600; box-shadow: 0 3px 10px rgba(59, 130, 246, 0.3);"
+                >
+                  🚀 Batch Generate
+                </button>
+              </div>
+              
+              <form id="generation-form" style="display: flex; flex-direction: column; gap: ${baseSize * 1.25}px;">
+                <div>
+                  <label for="topic-input" style="display: block; font-size: ${baseSize * 0.875}px; font-weight: 600; margin-bottom: ${baseSize * 0.5}px; color: ${textColor};">${topicLabel}</label>
+                  <input 
+                    type="text" 
+                    id="topic-input" 
+                    name="topic"
+                    placeholder="e.g., How to make money online with AI in 2024"
+                    required
+                    style="width: 100%; padding: ${baseSize * 0.75}px ${baseSize}px; background: ${backgroundColor}; border: 2px solid rgba(16, 185, 129, 0.3); border-radius: 12px; color: ${textColor}; font-size: ${baseSize}px; outline: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);"
+                  />
+                </div>
+
+                <div>
+                  <label style="display: block; font-size: ${baseSize * 0.875}px; font-weight: 600; margin-bottom: ${baseSize * 0.5}px; color: ${textColor};">🎯 Target Platforms</label>
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: ${baseSize * 0.75}px;">
+                    ${['YouTube', 'TikTok', 'Instagram', 'Facebook'].map(platform => `
+                      <label style="display: flex; align-items: center; gap: ${baseSize * 0.5}px; padding: ${baseSize * 0.625}px ${baseSize}px; background: ${backgroundColor}; border: 2px solid rgba(16, 185, 129, 0.3); border-radius: 10px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);" onmouseover="this.style.borderColor='rgba(16, 185, 129, 0.6)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='rgba(16, 185, 129, 0.3)'; this.style.transform='translateY(0)'">
+                        <input type="checkbox" name="platforms" value="${platform}" checked style="width: ${baseSize * 1.125}px; height: ${baseSize * 1.125}px; cursor: pointer; accent-color: ${primaryColor};" />
+                        <span style="font-size: ${baseSize * 0.875}px; color: ${textColor};">${platform}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: ${baseSize}px;">
+                  <div>
+                    <label for="video-length" style="display: block; font-size: ${baseSize * 0.875}px; font-weight: 600; margin-bottom: ${baseSize * 0.5}px; color: ${textColor};">⏱️ Video Length</label>
+                    <select 
+                      id="video-length" 
+                      name="videoLength"
+                      style="width: 100%; padding: ${baseSize * 0.75}px ${baseSize}px; background: ${backgroundColor}; border: 2px solid rgba(16, 185, 129, 0.3); border-radius: 12px; color: ${textColor}; font-size: ${baseSize}px; cursor: pointer; outline: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);"
+                    >
+                      <option value="short">Short (30-60s)</option>
+                      <option value="medium">Medium (3-5 min)</option>
+                      <option value="long">Long (5-10 min)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="language" style="display: block; font-size: ${baseSize * 0.875}px; font-weight: 600; margin-bottom: ${baseSize * 0.5}px; color: ${textColor};">�� Language</label>
+                    <select 
+                      id="language" 
+                      name="language"
+                      style="width: 100%; padding: ${baseSize * 0.75}px ${baseSize}px; background: ${backgroundColor}; border: 2px solid rgba(16, 185, 129, 0.3); border-radius: 12px; color: ${textColor}; font-size: ${baseSize}px; cursor: pointer; outline: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);"
+                    >
+                      <option value="english">English</option>
+                      <option value="afaan-oromo">Afaan Oromo</option>
+                      <option value="amharic">Amharic</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="script-type" style="display: block; font-size: ${baseSize * 0.875}px; font-weight: 600; margin-bottom: ${baseSize * 0.5}px; color: ${textColor};">🎭 Script Style</label>
+                  <select 
+                    id="script-type" 
+                    name="scriptType"
+                    style="width: 100%; padding: ${baseSize * 0.75}px ${baseSize}px; background: ${backgroundColor}; border: 2px solid rgba(16, 185, 129, 0.3); border-radius: 12px; color: ${textColor}; font-size: ${baseSize}px; cursor: pointer; outline: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);"
+                  >
+                    <option value="motivational">🔥 Motivational (Best for money content)</option>
+                    <option value="educational">🎓 Educational (How-to guides)</option>
+                    <option value="storytelling">📖 Storytelling (Personal stories)</option>
+                    <option value="viral_hooks">⚡ Viral Hooks (Maximum engagement)</option>
+                  </select>
+                </div>
+
+                <button 
+                  type="submit"
+                  class="${isGenerating ? 'status-generating' : 'glow-button'}"
+                  style="width: 100%; padding: ${baseSize}px ${baseSize * 2}px; background: ${isGenerating ? '' : primaryColor}; color: white; font-size: ${baseSize * 1.125}px; font-weight: 700; border: none; border-radius: 16px; cursor: ${isGenerating ? 'not-allowed' : 'pointer'}; opacity: ${isGenerating ? 0.7 : 1}; position: relative; overflow: hidden;"
+                  ${isGenerating ? 'disabled' : ''}
+                >
+                  ${isGenerating ? '<span class="spinner" style="display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; margin-right: 8px;"></span> Generating...' : generateButton}
+                </button>
+              </form>
+            </div>
+
+            <!-- Scripts Library -->
+            <div class="glass-card" style="background: ${surfaceColor}; border-radius: 20px; padding: ${baseSize * 2}px; border: 2px solid rgba(16, 185, 129, 0.2); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: ${baseSize * 1.5}px;">
+                <h2 style="font-size: ${baseSize * 1.5}px; font-weight: 700; color: ${textColor}; letter-spacing: -0.5px;">📚 Script Library</h2>
+                <span class="premium-badge" style="background: ${primaryColor}; color: white; padding: ${baseSize * 0.375}px ${baseSize * 0.75}px; border-radius: 20px; font-size: ${baseSize * 0.875}px; font-weight: 600;">${records.length} / 999</span>
+              </div>
+
+              ${records.length === 0 ? `
+                <div style="text-align: center; padding: ${baseSize * 3}px ${baseSize}px; opacity: 0.5;">
+                  <div class="float-element" style="font-size: ${baseSize * 3}px; margin-bottom: ${baseSize}px;">📝</div>
+                  <p style="font-size: ${baseSize}px; color: ${textColor};">No scripts yet. Generate your first viral script above!</p>
+                </div>
+              ` : `
+                <div class="script-library" style="display: flex; flex-direction: column; gap: ${baseSize}px; max-height: 600px; overflow-y: auto; padding-right: ${baseSize * 0.5}px;">
+                  ${records.map((record, index) => `
+                    <div class="slide-in script-card glass-card" style="background: ${backgroundColor}; padding: ${baseSize * 1.5}px; border-radius: 16px; border: 2px solid rgba(16, 185, 129, 0.3); animation-delay: ${index * 50}ms; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);">
+                      <div style="display: flex; justify-content: space-between; align-items: start; gap: ${baseSize}px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 250px;">
+                          <h3 style="font-size: ${baseSize * 1.125}px; font-weight: 600; color: ${textColor}; margin-bottom: ${baseSize * 0.5}px; letter-spacing: -0.3px;">${record.topic}</h3>
+                          
+                          <div style="display: flex; flex-wrap: wrap; gap: ${baseSize * 0.5}px; margin-bottom: ${baseSize * 0.75}px;">
+                            ${record.platforms.split(', ').map(platform => `
+                              <span style="background: rgba(16, 185, 129, 0.2); color: ${primaryColor}; padding: ${baseSize * 0.25}px ${baseSize * 0.625}px; border-radius: 8px; font-size: ${baseSize * 0.75}px; font-weight: 600;">${platform}</span>
+                            `).join('')}
+                          </div>
+
+                          <p style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.5;">
+                            ${new Date(record.created_at).toLocaleString()} • ${record.video_length} ��� ${record.script_type}
+                          </p>
+                        </div>
+
+                        <div style="display: flex; gap: ${baseSize * 0.5}px; flex-wrap: wrap;">
+                          <button 
+                            onclick="viewScript(${JSON.stringify(record).replace(/"/g, '&quot;')})"
+                            class="copy-btn"
+                            style="background: ${primaryColor}; color: white; padding: ${baseSize * 0.625}px ${baseSize}px; border: none; border-radius: 10px; cursor: pointer; font-size: ${baseSize * 0.875}px; font-weight: 600; white-space: nowrap; box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);"
+                          >
+                            📄 View Script
+                          </button>
+                          <button 
+                            onclick="deleteRecord(${JSON.stringify(record).replace(/"/g, '&quot;')})"
+                            class="copy-btn"
+                            style="background: rgba(239, 68, 68, 0.2); color: #ef4444; padding: ${baseSize * 0.625}px ${baseSize}px; border: none; border-radius: 10px; cursor: pointer; font-size: ${baseSize * 0.875}px; font-weight: 600;"
+                          >
+                            🗑️
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+
+          </div>
+
+          <!-- Footer -->
+          <footer style="max-width: 1400px; margin: ${baseSize * 3}px auto ${baseSize * 2}px; padding-top: ${baseSize * 2}px; border-top: 2px solid rgba(16, 185, 129, 0.2);">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: ${baseSize * 2}px; margin-bottom: ${baseSize * 1.5}px;">
+              
+              <!-- Company Info -->
+              <div>
+                <h3 style="font-size: ${baseSize * 1.125}px; font-weight: 700; color: ${primaryColor}; margin-bottom: ${baseSize}px; letter-spacing: 0.5px;">LAKKUU DIGITAL SOLUTIONS</h3>
+                <p style="font-size: ${baseSize * 0.875}px; color: ${textColor}; opacity: 0.8; line-height: 1.6; margin-bottom: ${baseSize}px;">
+                  Professional digital solutions and AI-powered content creation tools for businesses and creators worldwide.
+                </p>
+                <div style="display: flex; align-items: center; gap: ${baseSize * 0.5}px; margin-bottom: ${baseSize * 0.5}px;">
+                  <span style="font-size: ${baseSize * 1.25}px;">🇪🇹</span>
+                  <span style="font-size: ${baseSize * 0.875}px; color: ${textColor}; opacity: 0.7;">Finfinnee, Ethiopia</span>
+                </div>
+              </div>
+
+              <!-- Contact Info -->
+              <div>
+                <h3 style="font-size: ${baseSize * 1.125}px; font-weight: 700; color: ${primaryColor}; margin-bottom: ${baseSize}px;">Contact Us</h3>
+                <div style="display: flex; flex-direction: column; gap: ${baseSize * 0.75}px;">
+                  <a href="mailto:saba.koof21@gmail.com" style="font-size: ${baseSize * 0.875}px; color: ${textColor}; opacity: 0.8; text-decoration: none; display: flex; align-items: center; gap: ${baseSize * 0.5}px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);" onmouseover="this.style.opacity='1'; this.style.color='${primaryColor}'; this.style.transform='translateX(5px)'" onmouseout="this.style.opacity='0.8'; this.style.color='${textColor}'; this.style.transform='translateX(0)'">
+                    <span>📧</span>
+                    <span>saba.koof21@gmail.com</span>
+                  </a>
+                  <a href="tel:+251953536342" style="font-size: ${baseSize * 0.875}px; color: ${textColor}; opacity: 0.8; text-decoration: none; display: flex; align-items: center; gap: ${baseSize * 0.5}px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);" onmouseover="this.style.opacity='1'; this.style.color='${primaryColor}'; this.style.transform='translateX(5px)'" onmouseout="this.style.opacity='0.8'; this.style.color='${textColor}'; this.style.transform='translateX(0)'">
+                    <span>📱</span>
+                    <span>+251 953 536 342</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Developer Info -->
+              <div>
+                <h3 style="font-size: ${baseSize * 1.125}px; font-weight: 700; color: ${primaryColor}; margin-bottom: ${baseSize}px;">Developer</h3>
+                <div class="glass-card" style="background: ${surfaceColor}; padding: ${baseSize}px; border-radius: 12px; border: 2px solid rgba(16, 185, 129, 0.2); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);">
+                  <div style="font-size: ${baseSize}px; font-weight: 600; color: ${textColor}; margin-bottom: ${baseSize * 0.25}px;">NIBRAS AHMED</div>
+                  <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.7;">Full-Stack Developer & AI Specialist</div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Copyright -->
+            <div style="text-align: center; padding-top: ${baseSize * 1.5}px; border-top: 1px solid rgba(16, 185, 129, 0.1);">
+              <p style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.6;">
+                © ${new Date().getFullYear()} LAKKUU DIGITAL SOLUTIONS. All rights reserved. | Made with ❤️ in Ethiopia 🇪🇹
+              </p>
+            </div>
+          </footer>
+
+        </div>
+
+        ${selectedScript ? `
+          <!-- Script Viewer Modal -->
+          <div class="modal-backdrop" onclick="if(event.target === this) closeModal()">
+            <div class="modal-content glass-card" style="background: ${surfaceColor}; border-radius: 24px; border: 2px solid rgba(16, 185, 129, 0.3); padding: ${baseSize * 2}px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);">
+              
+              <!-- Modal Header -->
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: ${baseSize * 1.5}px; padding-bottom: ${baseSize}px; border-bottom: 2px solid rgba(16, 185, 129, 0.2);">
+                <div style="flex: 1;">
+                  <h2 style="font-size: ${baseSize * 1.75}px; font-weight: 800; color: ${textColor}; margin-bottom: ${baseSize * 0.5}px; letter-spacing: -0.5px;">${selectedScript.topic}</h2>
+                  <div style="display: flex; flex-wrap: wrap; gap: ${baseSize * 0.5}px;">
+                    ${selectedScript.platforms.split(', ').map(platform => `
+                      <span style="background: rgba(16, 185, 129, 0.2); color: ${primaryColor}; padding: ${baseSize * 0.25}px ${baseSize * 0.625}px; border-radius: 8px; font-size: ${baseSize * 0.75}px; font-weight: 600;">${platform}</span>
+                    `).join('')}
+                  </div>
+                </div>
+                <button onclick="closeModal()" class="copy-btn" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; width: 40px; height: 40px; border: none; border-radius: 10px; cursor: pointer; font-size: ${baseSize * 1.25}px; font-weight: 700; flex-shrink: 0;">×</button>
+              </div>
+
+              <!-- Video Creation Options -->
+              <div style="background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor}); padding: ${baseSize * 1.5}px; border-radius: 16px; margin-bottom: ${baseSize * 1.5}px; box-shadow: 0 8px 30px rgba(16, 185, 129, 0.3);">
+                <div style="display: flex; align-items: center; gap: ${baseSize}px; margin-bottom: ${baseSize}px;">
+                  <span style="font-size: ${baseSize * 2}px;">🎬</span>
+                  <div>
+                    <h3 style="font-size: ${baseSize * 1.25}px; font-weight: 700; color: white; margin-bottom: ${baseSize * 0.25}px;">Complete Video Creation Pipeline</h3>
+                    <p style="font-size: ${baseSize * 0.875}px; color: rgba(255, 255, 255, 0.9);">Create professional videos from this script - all steps on this web!</p>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: ${baseSize}px;">
+                  
+                  <!-- Step 1: Voice -->
+                  <button 
+                    onclick="window.open('https://elevenlabs.io', '_blank', 'noopener,noreferrer'); showToast('🎙️ Generate AI voice from your script!', 'success');"
+                    class="copy-btn"
+                    style="background: white; color: ${primaryColor}; padding: ${baseSize}px; border: none; border-radius: 12px; cursor: pointer; font-size: ${baseSize * 0.875}px; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); text-align: left;"
+                  >
+                    <div style="font-size: ${baseSize * 1.5}px; margin-bottom: ${baseSize * 0.25}px;">🎙️</div>
+                    <div style="font-weight: 700; margin-bottom: ${baseSize * 0.125}px;">STEP 1: Voice</div>
+                    <div style="font-size: ${baseSize * 0.75}px; opacity: 0.7;">AI voiceover (ElevenLabs)</div>
+                  </button>
+
+                  <!-- Step 2: Images -->
+                  <button 
+                    onclick="window.open('https://www.canva.com/ai-image-generator/', '_blank', 'noopener,noreferrer'); showToast('🎨 Generate images for your video!', 'success');"
+                    class="copy-btn"
+                    style="background: white; color: ${primaryColor}; padding: ${baseSize}px; border: none; border-radius: 12px; cursor: pointer; font-size: ${baseSize * 0.875}px; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); text-align: left;"
+                  >
+                    <div style="font-size: ${baseSize * 1.5}px; margin-bottom: ${baseSize * 0.25}px;">🎨</div>
+                    <div style="font-weight: 700; margin-bottom: ${baseSize * 0.125}px;">STEP 2: Images</div>
+                    <div style="font-size: ${baseSize * 0.75}px; opacity: 0.7;">AI visuals (Canva AI)</div>
+                  </button>
+
+                  <!-- Step 3: Stock Footage -->
+                  <button 
+                    onclick="window.open('https://pexels.com/videos', '_blank', 'noopener,noreferrer'); showToast('🎥 Get free stock footage!', 'success');"
+                    class="copy-btn"
+                    style="background: white; color: ${primaryColor}; padding: ${baseSize}px; border: none; border-radius: 12px; cursor: pointer; font-size: ${baseSize * 0.875}px; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); text-align: left;"
+                  >
+                    <div style="font-size: ${baseSize * 1.5}px; margin-bottom: ${baseSize * 0.25}px;">🎥</div>
+                    <div style="font-weight: 700; margin-bottom: ${baseSize * 0.125}px;">STEP 3: Footage</div>
+                    <div style="font-size: ${baseSize * 0.75}px; opacity: 0.7;">Free 4K clips (Pexels)</div>
+                  </button>
+
+                  <!-- Step 4: Edit Video -->
+                  <button 
+                    onclick="window.open('https://www.capcut.com/tools/desktop-video-editor', '_blank', 'noopener,noreferrer'); showToast('✂️ Compile your video!', 'success');"
+                    class="copy-btn"
+                    style="background: white; color: ${primaryColor}; padding: ${baseSize}px; border: none; border-radius: 12px; cursor: pointer; font-size: ${baseSize * 0.875}px; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); text-align: left;"
+                  >
+                    <div style="font-size: ${baseSize * 1.5}px; margin-bottom: ${baseSize * 0.25}px;">✂️</div>
+                    <div style="font-weight: 700; margin-bottom: ${baseSize * 0.125}px;">STEP 4: Edit</div>
+                    <div style="font-size: ${baseSize * 0.75}px; opacity: 0.7;">Auto-captions (CapCut)</div>
+                  </button>
+
+                  <!-- Alternative: Canva Video -->
+                  <button 
+                    onclick="window.open('https://canva.com/video', '_blank', 'noopener,noreferrer'); showToast('🎨 Or use Canva templates!', 'success');"
+                    class="copy-btn"
+                    style="background: white; color: ${primaryColor}; padding: ${baseSize}px; border: none; border-radius: 12px; cursor: pointer; font-size: ${baseSize * 0.875}px; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); text-align: left;"
+                  >
+                    <div style="font-size: ${baseSize * 1.5}px; margin-bottom: ${baseSize * 0.25}px;">🎨</div>
+                    <div style="font-weight: 700; margin-bottom: ${baseSize * 0.125}px;">Alternative</div>
+                    <div style="font-size: ${baseSize * 0.75}px; opacity: 0.7;">Templates (Canva Video)</div>
+                  </button>
+                </div>
+
+                <!-- Pro Tip -->
+                <div style="background: rgba(255, 255, 255, 0.15); padding: ${baseSize}px; border-radius: 12px; margin-top: ${baseSize}px; backdrop-filter: blur(10px);">
+                  <div style="display: flex; gap: ${baseSize * 0.5}px; align-items: start;">
+                    <span style="font-size: ${baseSize * 1.25}px;">💡</span>
+                    <div>
+                      <div style="font-size: ${baseSize * 0.875}px; font-weight: 700; color: white; margin-bottom: ${baseSize * 0.25}px;">All Tools Run in Your Browser</div>
+                      <div style="font-size: ${baseSize * 0.75}px; color: rgba(255, 255, 255, 0.9); line-height: 1.5;">
+                        Every tool opens in a new tab. Create your assets, download them, then combine in CapCut or Canva Video. Everything web-based - no software installs needed!
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Actions -->
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: ${baseSize * 0.75}px; margin-bottom: ${baseSize * 1.5}px;">
+                <button 
+                  onclick="copyToClipboard('${selectedScript.full_script.replace(/'/g, "\\'")}', 'Full Script')"
+                  class="copy-btn"
+                  style="background: ${primaryColor}; color: white; padding: ${baseSize * 0.75}px ${baseSize}px; border: none; border-radius: 12px; cursor: pointer; font-size: ${baseSize * 0.875}px; font-weight: 600; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);"
+                >
+                  📋 Copy Full Script
+                </button>
+                <button 
+                  onclick="copyToClipboard('${selectedScript.voice_text.replace(/'/g, "\\'")}', 'Voice Text')"
+                  class="copy-btn"
+                  style="background: ${secondaryColor}; color: white; padding: ${baseSize * 0.75}px ${baseSize}px; border: none; border-radius: 12px; cursor: pointer; font-size: ${baseSize * 0.875}px; font-weight: 600; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);"
+                >
+                  🎙️ Copy Voice Text
+                </button>
+                <button 
+                  onclick="exportToPDF(${JSON.stringify(selectedScript).replace(/"/g, '&quot;')})"
+                  class="copy-btn"
+                  style="background: #f59e0b; color: white; padding: ${baseSize * 0.75}px ${baseSize}px; border: none; border-radius: 12px; cursor: pointer; font-size: ${baseSize * 0.875}px; font-weight: 600; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);"
+                >
+                  📄 Export PDF
+                </button>
+              </div>
+
+              <!-- Upload to Social Media Section -->
+              <div style="background: ${backgroundColor}; padding: ${baseSize * 1.5}px; border-radius: 16px; border: 2px solid rgba(16, 185, 129, 0.3); margin-bottom: ${baseSize * 1.5}px;">
+                <h3 style="font-size: ${baseSize * 1.125}px; font-weight: 700; color: ${textColor}; margin-bottom: ${baseSize}px; display: flex; align-items: center; gap: ${baseSize * 0.5}px;">
+                  <span>📱</span> Upload & Schedule Your Videos
+                </h3>
+                <p style="font-size: ${baseSize * 0.875}px; color: ${textColor}; opacity: 0.7; margin-bottom: ${baseSize}px; line-height: 1.6;">
+                  After creating your video using the tools above, upload directly to your platforms and automate your posting schedule:
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: ${baseSize}px;">
+                  <!-- YouTube -->
+                  <button 
+                    onclick="window.open('https://studio.youtube.com', '_blank', 'noopener,noreferrer'); showToast('YouTube Studio opened! Upload & schedule videos here.', 'success');"
+                    class="copy-btn stat-card"
+                    style="background: rgba(255, 0, 0, 0.1); border: 2px solid rgba(255, 0, 0, 0.3); padding: ${baseSize}px; border-radius: 12px; cursor: pointer; text-align: left;"
+                  >
+                    <div style="font-size: ${baseSize * 1.75}px; margin-bottom: ${baseSize * 0.5}px;">📺</div>
+                    <div style="font-size: ${baseSize * 0.875}px; font-weight: 700; color: #ff0000; margin-bottom: ${baseSize * 0.25}px;">YouTube Studio</div>
+                    <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.6;">Upload + Auto-schedule</div>
+                  </button>
+
+                  <!-- TikTok -->
+                  <button 
+                    onclick="window.open('https://www.tiktok.com/upload', '_blank', 'noopener,noreferrer'); showToast('TikTok Creator opened! Upload directly from web.', 'success');"
+                    class="copy-btn stat-card"
+                    style="background: rgba(0, 0, 0, 0.1); border: 2px solid rgba(0, 0, 0, 0.3); padding: ${baseSize}px; border-radius: 12px; cursor: pointer; text-align: left;"
+                  >
+                    <div style="font-size: ${baseSize * 1.75}px; margin-bottom: ${baseSize * 0.5}px;">🎵</div>
+                    <div style="font-size: ${baseSize * 0.875}px; font-weight: 700; color: ${textColor}; margin-bottom: ${baseSize * 0.25}px;">TikTok</div>
+                    <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.6;">Web upload available</div>
+                  </button>
+
+                  <!-- Instagram -->
+                  <button 
+                    onclick="window.open('https://business.facebook.com/creatorstudio', '_blank', 'noopener,noreferrer'); showToast('Meta Creator Studio opened! Schedule IG Reels here.', 'success');"
+                    class="copy-btn stat-card"
+                    style="background: rgba(225, 48, 108, 0.1); border: 2px solid rgba(225, 48, 108, 0.3); padding: ${baseSize}px; border-radius: 12px; cursor: pointer; text-align: left;"
+                  >
+                    <div style="font-size: ${baseSize * 1.75}px; margin-bottom: ${baseSize * 0.5}px;">📸</div>
+                    <div style="font-size: ${baseSize * 0.875}px; font-weight: 700; color: #e1306c; margin-bottom: ${baseSize * 0.25}px;">Instagram Reels</div>
+                    <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.6;">Via Creator Studio</div>
+                  </button>
+
+                  <!-- Facebook -->
+                  <button 
+                    onclick="window.open('https://business.facebook.com/creatorstudio', '_blank', 'noopener,noreferrer'); showToast('Facebook Creator Studio opened! Schedule posts here.', 'success');"
+                    class="copy-btn stat-card"
+                    style="background: rgba(24, 119, 242, 0.1); border: 2px solid rgba(24, 119, 242, 0.3); padding: ${baseSize}px; border-radius: 12px; cursor: pointer; text-align: left;"
+                  >
+                    <div style="font-size: ${baseSize * 1.75}px; margin-bottom: ${baseSize * 0.5}px;">👥</div>
+                    <div style="font-size: ${baseSize * 0.875}px; font-weight: 700; color: #1877f2; margin-bottom: ${baseSize * 0.25}px;">Facebook</div>
+                    <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.6;">Auto-schedule posts</div>
+                  </button>
+                </div>
+
+                <!-- Automation Tips -->
+                <div style="background: rgba(139, 92, 246, 0.1); border: 2px solid rgba(139, 92, 246, 0.3); padding: ${baseSize}px; border-radius: 12px; margin-top: ${baseSize}px;">
+                  <div style="display: flex; gap: ${baseSize * 0.5}px; align-items: start;">
+                    <span style="font-size: ${baseSize * 1.25}px;">🤖</span>
+                    <div>
+                      <div style="font-size: ${baseSize * 0.875}px; font-weight: 700; color: #8b5cf6; margin-bottom: ${baseSize * 0.25}px;">Complete Automation Workflow</div>
+                      <div style="font-size: ${baseSize * 0.75}px; color: ${textColor}; opacity: 0.8; line-height: 1.5;">
+                        <strong>1.</strong> Generate scripts here → <strong>2.</strong> Create videos in Canva/CapCut (cloud-based) → <strong>3.</strong> Upload & schedule via Creator Studio/YouTube Studio → <strong>4.</strong> Videos post automatically! All from your browser, zero software needed. 🎉
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Script Content -->
+              <div style="background: ${backgroundColor}; padding: ${baseSize * 1.5}px; border-radius: 16px; max-height: 400px; overflow-y: auto; border: 2px solid rgba(16, 185, 129, 0.2);">
+                <div class="script-box" style="color: ${textColor}; font-size: ${baseSize * 0.875}px; line-height: 1.8;">${selectedScript.full_script}</div>
+              </div>
+
+            </div>
+          </div>
+        ` : ''}
+        ${showBatchModal ? `<!-- Batch Modal -->` : ''}
+        ${showFreeToolsGuide ? `<!-- Free Tools Guide Modal -->` : ''}
+        ${showVideoTutorial ? `<!-- Video Tutorial Modal -->` : ''}
+        ${showProUpgrade ? `<!-- Pro Upgrade Modal -->` : ''}
+        ${showDeploymentGuide ? `<!-- Deployment Guide Modal -->` : ''}
+      `;
+
+      // Attach form handlers
+      const form = document.getElementById("generation-form");
+      if (form) {
+        form.onsubmit = async (e) => {
+          e.preventDefault();
+          const formData = {
+            topic: form.topic.value.trim(),
+            platforms: Array.from(form.platforms).filter(cb => cb.checked).map(cb => cb.value),
+            videoLength: form.videoLength.value,
+            language: form.language.value,
+            scriptType: form.scriptType.value
+          };
+          
+          if (formData.platforms.length === 0) {
+            showToast("Please select at least one platform", "error");
+            return;
+          }
+          
+          await generateScript(formData);
+        };
+      }
+    }
+
+    // Make functions globally accessible
+    window.deleteRecord = deleteRecord;
+    window.viewScript = viewScript;
+    window.closeModal = closeModal;
+    window.copyToClipboard = copyToClipboard;
+    window.exportToPDF = exportToPDF;
+
+    // Start the app
+    initializeApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b7340b4d60e8a61',t:'MTc2NzI4MzQ2OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
